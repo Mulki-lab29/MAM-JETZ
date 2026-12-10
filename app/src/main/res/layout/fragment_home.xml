@@ -4,8 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
-    tools:context=".sipeka.DashboardActivity">
+    android:background="#031914"
+    android:fillViewport="true"
+    tools:context=".sipeka.HomeFragment">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -13,7 +14,7 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- Header Profil -->
+        <!-- Header Profil Ala Payrio -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -22,134 +23,272 @@
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/imgProfile"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="2dp"
                 android:scaleType="centerCrop"
                 android:src="@drawable/profile"
-                app:shapeAppearanceOverlay="@style/Widget.MaterialComponents.ShapeableImageView" />
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+                app:strokeColor="#10B981"
+                app:strokeWidth="1.5dp" />
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
+                android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Hi, Welcome Back"
-                    android:textColor="#64748B"
+                    android:text="Selamat Datang,"
+                    android:textColor="#86EFAC"
                     android:textSize="12sp" />
 
                 <TextView
+                    android:id="@+id/tvUserName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Mulki Ahmad M"
-                    android:textColor="#1E293B"
-                    android:textSize="18sp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
             </LinearLayout>
+
+            <!-- Badge Status Kebun -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_payrio_surface"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="SIPEKA • LIVE"
+                android:textColor="#34D399"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Card Total Estimasi Premi -->
-        <com.google.android.material.card.MaterialCardView
+        <!-- Kartu Utama Saldo & Estimasi Premi (Payrio Wallet Style) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            app:cardBackgroundColor="#EFF6FF"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            android:background="@drawable/bg_payrio_wallet_card"
+            android:orientation="vertical"
+            android:padding="22dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Total Estimasi Premi"
-                    android:textColor="#2563EB"
-                    android:textSize="13sp"
+                    android:layout_weight="1"
+                    android:text="SIPEKA PAYROLL"
+                    android:textColor="#6EE7B7"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Rp 3.570.000"
-                    android:textColor="#1E293B"
-                    android:textSize="28sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Hasil Panen: 10.000 Kg • Terverifikasi"
-                    android:textColor="#64748B"
+                    android:text="Blok A • Sawit"
+                    android:textColor="#A7F3D0"
                     android:textSize="12sp" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <!-- WIDGET BARCHART: Dipindahkan ke sini agar langsung terlihat di bawah Card Premi -->
-        <TextView
-            android:layout_width="wrap_content"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Total Akumulasi Premi"
+                android:textColor="#9CA3AF"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvTotalPremiSaldo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Rp 0"
+                android:textColor="#FFFFFF"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvTotalBeratInfo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Menyinkronkan data dari Supabase..."
+                android:textColor="#34D399"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- 4 Tombol Aksi Cepat Bulat Ala Payrio -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Statistik Tren Premi Harian"
-            android:textColor="#1E293B"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="22dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:weightSum="4">
 
-        <com.github.mikephil.charting.charts.BarChart
-            android:id="@+id/barChartPremi"
+            <!-- Aksi 1: Input Panen (Mempertahankan ID btnMenuInputPanen) -->
+            <LinearLayout
+                android:id="@+id/btnMenuInputPanen"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_payrio_circle_btn"
+                    android:padding="15dp"
+                    android:src="@drawable/baseline_add_24"
+                    app:tint="#34D399" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Input Panen"
+                    android:textColor="#E2E8F0"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Aksi 2: Riwayat Premi -->
+            <LinearLayout
+                android:id="@+id/btnQuickRiwayat"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_payrio_circle_btn"
+                    android:padding="15dp"
+                    android:src="@drawable/outline_history_24"
+                    app:tint="#34D399" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Riwayat"
+                    android:textColor="#E2E8F0"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Aksi 3: Developer (Mempertahankan ID btnMenuDeveloper) -->
+            <LinearLayout
+                android:id="@+id/btnMenuDeveloper"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_payrio_circle_btn"
+                    android:padding="15dp"
+                    android:src="@drawable/outline_account_circle_24"
+                    app:tint="#34D399" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Developer"
+                    android:textColor="#E2E8F0"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Aksi 4: Refresh Cloud -->
+            <LinearLayout
+                android:id="@+id/btnQuickSync"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_payrio_circle_btn"
+                    android:padding="15dp"
+                    android:src="@android:drawable/ic_popup_sync"
+                    app:tint="#34D399" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Sync Cloud"
+                    android:textColor="#E2E8F0"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Kontainer Grafik Analytics Ala Payrio -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="220dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="10dp" />
-
-        <!-- Title Section -->
-        <TextView
-            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="12dp"
-            android:text="Layanan Pemanen"
-            android:textColor="#1E293B"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_payrio_surface"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <!-- Button 1: Input Data Hasil Panen -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnMenuInputPanen"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginBottom="10dp"
-            android:backgroundTint="#2563EB"
-            android:text="Input Data Hasil Panen"
-            android:textAllCaps="false"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            app:cornerRadius="10dp"
-            app:icon="@drawable/baseline_add_24"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-            app:iconTint="#FFFFFF" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <!-- Tombol Menu Developer -->
-        <Button
-            android:id="@+id/btnMenuDeveloper"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="10dp"
-            android:backgroundTint="#0284C7"
-            android:text="Tentang Developer"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Statistik Tren Premi"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Minggu Ini"
+                    android:textColor="#6EE7B7"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.github.mikephil.charting.charts.BarChart
+                android:id="@+id/barChartPremi"
+                android:layout_width="match_parent"
+                android:layout_height="210dp"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>

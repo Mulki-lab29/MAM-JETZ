@@ -1,19 +1,25 @@
 package com.example.mam_jetz.sipeka
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.mam_jetz.databinding.FragmentHomeBinding
+import com.example.mam_jetz.sipeka.data.api.SupabaseClient
 import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
-import com.github.mikephil.charting.utils.ColorTemplate
+import kotlinx.coroutines.launch
+import java.text.NumberFormat
+import java.util.Locale
 
 class HomeFragment : Fragment() {
 
@@ -31,53 +37,93 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Event listener navigasi menu
+        // Tampilkan nama user yang sedang login dari SharedPreferences
+        val sharedPref = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+        val namaUser = sharedPref.getString("user_name", "Mulki Ahmad M")
+        binding.tvUserName.text = namaUser
+
         binding.btnMenuInputPanen.setOnClickListener {
-            val intent = Intent(requireContext(), InputPanenActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(requireContext(), InputPanenActivity::class.java))
         }
 
         binding.btnMenuDeveloper.setOnClickListener {
-            val intent = Intent(requireContext(), DeveloperActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(requireContext(), DeveloperActivity::class.java))
         }
 
-        // Panggil fungsi setup BarChart untuk visualisasi grafik premi
+        binding.btnQuickRiwayat.setOnClickListener {
+            startActivity(Intent(requireContext(), RiwayatPremiActivity::class.java))
+        }
+
+        binding.btnQuickSync.setOnClickListener {
+            Toast.makeText(requireContext(), "Menyinkronkan data...", Toast.LENGTH_SHORT).show()
+            loadSummaryFromSupabase()
+        }
+
         setupBarChart()
     }
 
+    override fun onResume() {
+        super.onResume()
+        loadSummaryFromSupabase()
+    }
+
+    private fun loadSummaryFromSupabase() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val res = SupabaseClient.apiService.getAllPremi()
+                if (res.isSuccessful) {
+                    val list = res.body() ?: emptyList()
+                    val totalPremi = list.sumOf { it.nominal_premi }
+                    val totalBerat = list.sumOf { it.berat_kg }
+                    val rupiah = NumberFormat.getNumberInstance(Locale("id", "ID")).format(totalPremi)
+
+                    binding.tvTotalPremiSaldo.text = "Rp $rupiah"
+                    binding.tvTotalBeratInfo.text = "Total Panen: $totalBerat Kg • ${list.size} Slip Terverifikasi"
+                }
+            } catch (_: Exception) {
+                binding.tvTotalBeratInfo.text = "Mode Offline • Periksa koneksi internet"
+            }
+        }
+    }
+
     private fun setupBarChart() {
-        // Pastikan ID BarChart di fragment_home.xml adalah barChartPremi
         val barChart: BarChart = binding.barChartPremi
 
-        // 1. Persiapan Data Dummy Tren Premi Panen (Hari 1 s/d 5 dalam Ribuan Rp)
-        val entries = ArrayList<BarEntry>()
-        entries.add(BarEntry(1f, 120f)) // Hari 1: Rp 120.000
-        entries.add(BarEntry(2f, 180f)) // Hari 2: Rp 180.000
-        entries.add(BarEntry(3f, 95f))  // Hari 3: Rp 95.000
-        entries.add(BarEntry(4f, 210f)) // Hari 4: Rp 210.000
-        entries.add(BarEntry(5f, 160f)) // Hari 5: Rp 160.000
-
-        // 2. Buat BarDataSet dan konfigurasi warna & ukuran teks
-        val barDataSet = BarDataSet(entries, "Premi Panen (Ribuan Rp)").apply {
-            colors = ColorTemplate.MATERIAL_COLORS.toList()
-            valueTextColor = Color.BLACK
-            valueTextSize = 12f
+        val entries = ArrayList<BarEntry>().apply {
+            add(BarEntry(1f, 120f))
+            add(BarEntry(2f, 180f))
+            add(BarEntry(3f, 95f))
+            add(BarEntry(4f, 210f))
+            add(BarEntry(5f, 160f))
         }
 
-        // 3. Masukkan DataSet ke BarData
-        val barData = BarData(barDataSet)
-        barChart.data = barData
+        val barDataSet = BarDataSet(entries, "Premi Panen (Ribuan Rp)").apply {
+            color = Color.parseColor("#10B981") // Emerald Green Payrio
+            valueTextColor = Color.WHITE
+            valueTextSize = 11f
+        }
 
-        // 4. Kustomisasi tampilan BarChart
-        barChart.description.text = "Grafik Tren Hasil Premi Minggu Ini"
-        barChart.animateY(1200) // Animasi batang naik
+        barChart.apply {
+            data = BarData(barDataSet).apply { barWidth = 0.55f }
+            description.isEnabled = false
+            legend.textColor = Color.parseColor("#A7F3D0")
+            setDrawGridBackground(false)
+            animateY(1000)
 
-        val xAxis = barChart.xAxis
-        xAxis.position = XAxis.XAxisPosition.BOTTOM
-        xAxis.setDrawGridLines(false)
+            xAxis.apply {
+                position = XAxis.XAxisPosition.BOTTOM
+                textColor = Color.parseColor("#9CA3AF")
+                setDrawGridLines(false)
+                granularity = 1f
+            }
 
-        barChart.invalidate() // Re-render chart
+            axisLeft.apply {
+                textColor = Color.parseColor("#9CA3AF")
+                gridColor = Color.parseColor("#134538")
+            }
+            axisRight.isEnabled = false
+            invalidate()
+        }
     }
 
     override fun onDestroyView() {

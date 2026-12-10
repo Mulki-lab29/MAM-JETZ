@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    android:background="#EEF2FF"
+    android:background="@drawable/bg_payrio_surface"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="14 JULI 2026 • Lahan Sulit"
-            android:textColor="#2563EB"
+            android:textColor="#6EE7B7"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -27,9 +27,9 @@
             android:id="@+id/tvEditPremi"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="14dp"
             android:text="Edit"
-            android:textColor="#1D4ED8"
+            android:textColor="#38BDF8"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -38,7 +38,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Hapus"
-            android:textColor="#DC2626"
+            android:textColor="#F87171"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -47,16 +47,16 @@
         android:id="@+id/tvNominalPremi"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:text="Rp 1.780.000"
-        android:textColor="#1E293B"
+        android:textColor="#FFFFFF"
         android:textSize="20sp"
         android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="4dp"
         android:orientation="horizontal">
 
         <TextView
@@ -65,7 +65,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Total Panen: 5.000,00 Kg"
-            android:textColor="#64748B"
+            android:textColor="#9CA3AF"
             android:textSize="13sp" />
 
         <TextView
@@ -73,7 +73,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Terverifikasi"
-            android:textColor="#16A34A"
+            android:textColor="#34D399"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>

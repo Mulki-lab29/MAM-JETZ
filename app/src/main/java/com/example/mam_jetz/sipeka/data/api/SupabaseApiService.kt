@@ -36,7 +36,7 @@ interface SupabaseApiService {
         @Body panen: PanenModel
     ): Response<List<PanenModel>>
 
-    @Headers("Accept-Profile: mobile")
+    @Headers("Content-Profile: mobile")
     @DELETE("panen")
     suspend fun deletePanen(
         @Query("id") idFilter: String              // format: "eq.1"
@@ -58,7 +58,7 @@ interface SupabaseApiService {
         @Body premi: PremiApiModel
     ): Response<List<PremiApiModel>>
 
-    @Headers("Accept-Profile: mobile")
+    @Headers("Content-Profile: mobile")
     @DELETE("premi")
     suspend fun deletePremi(
         @Query("id") idFilter: String              // format: "eq.1"

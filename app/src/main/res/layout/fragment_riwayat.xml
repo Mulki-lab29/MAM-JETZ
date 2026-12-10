@@ -4,17 +4,16 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
+    android:background="#031914"
     android:orientation="vertical"
     android:paddingHorizontal="20dp"
     android:paddingTop="20dp"
     tools:context=".sipeka.RiwayatFragment">
 
-    <!-- Header Judul & Tombol Panduan (Onboard Screen) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -22,8 +21,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Riwayat Premi"
-            android:textColor="#2563EB"
+            android:text="Riwayat &amp; Analitik"
+            android:textColor="#FFFFFF"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -31,11 +30,11 @@
             android:id="@+id/btnTutorial"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="#EEF2FF"
-            android:paddingHorizontal="12dp"
+            android:background="@drawable/bg_payrio_surface"
+            android:paddingHorizontal="14dp"
             android:paddingVertical="6dp"
             android:text="Panduan"
-            android:textColor="#2563EB"
+            android:textColor="#34D399"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -43,27 +42,27 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="Daftar insentif panen harian yang telah terverifikasi."
-        android:textColor="#64748B"
+        android:layout_marginTop="4dp"
+        android:text="Catatan panen harian, slip premi, dan statistik kebun."
+        android:textColor="#9CA3AF"
         android:textSize="13sp" />
 
-    <!-- Komponen TabLayout (Modul Pertemuan 11) -->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tab_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:background="#FFFFFF"
-        app:tabIndicatorColor="#2563EB"
-        app:tabSelectedTextColor="#2563EB"
-        app:tabTextColor="#64748B" />
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_payrio_surface"
+        app:tabIndicatorColor="#10B981"
+        app:tabIndicatorHeight="3dp"
+        app:tabSelectedTextColor="#34D399"
+        app:tabTextColor="#9CA3AF" />
 
-    <!-- Komponen ViewPager2 (Modul Pertemuan 11) -->
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/view_pager"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1" />
 
 </LinearLayout>

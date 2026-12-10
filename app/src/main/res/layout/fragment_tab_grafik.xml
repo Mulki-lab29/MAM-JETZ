@@ -2,16 +2,34 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFBEB"
+    android:background="#031914"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="20dp">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Grafik Tren Panen &amp; Premi (MPAndroidChart)"
-        android:textColor="#B45309"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:background="@drawable/bg_payrio_surface"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Analitik Panen &amp; Premi"
+            android:textColor="#34D399"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="Grafik perbandingan tonase TBS dan total insentif bulanan."
+            android:textColor="#9CA3AF"
+            android:textSize="13sp" />
+    </LinearLayout>
 </LinearLayout>
