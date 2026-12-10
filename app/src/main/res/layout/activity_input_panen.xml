@@ -34,7 +34,49 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="20dp"
+            android:text="Blok Kebun"
+            android:textColor="#1E293B"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etBlokKebun"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="6dp"
+            android:background="@android:drawable/editbox_background"
+            android:hint="Contoh: Blok A-12"
+            android:inputType="text"
+            android:padding="12dp"
+            android:textColor="#1E293B"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Jumlah Janjang (TBS)"
+            android:textColor="#1E293B"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etJumlahJanjang"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="6dp"
+            android:background="@android:drawable/editbox_background"
+            android:hint="Contoh: 150"
+            android:inputType="number"
+            android:padding="12dp"
+            android:textColor="#1E293B"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:text="Berat Hasil Panen (Kg)"
             android:textColor="#1E293B"
             android:textSize="13sp"
@@ -44,7 +86,7 @@
             android:id="@+id/etBeratPanen"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:background="@android:drawable/editbox_background"
             android:hint="Contoh: 3000"
             android:inputType="numberDecimal"
@@ -55,7 +97,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
             android:text="Kondisi Lahan Kebun"
             android:textColor="#1E293B"
             android:textSize="13sp"
@@ -65,9 +107,9 @@
             android:id="@+id/etKondisiLahan"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:background="@android:drawable/editbox_background"
-            android:hint="Contoh: Lahan Sulit / Flat"
+            android:hint="Contoh: Lahan Sulit / Lahan Flat"
             android:inputType="text"
             android:padding="12dp"
             android:textColor="#1E293B"
@@ -77,7 +119,7 @@
             android:id="@+id/btnSimpanPanen"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="36dp"
+            android:layout_marginTop="28dp"
             android:backgroundTint="#2563EB"
             android:text="Simpan &amp; Hitung Premi"
             android:textColor="#FFFFFF"

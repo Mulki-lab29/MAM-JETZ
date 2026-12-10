@@ -4,10 +4,15 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.mam_jetz.databinding.ItemPremiBinding
+import com.example.mam_jetz.sipeka.data.model.PremiApiModel
+import java.text.NumberFormat
+import java.util.Locale
 
 class PremiAdapter(
-    private val premiList: List<PremiModel>,
-    private val onItemClick: (PremiModel) -> Unit
+    private val premiList: List<PremiApiModel>,
+    private val onItemClick: (PremiApiModel) -> Unit,
+    private val onEditClick: (PremiApiModel) -> Unit,
+    private val onDeleteClick: (PremiApiModel) -> Unit
 ) : RecyclerView.Adapter<PremiAdapter.PremiViewHolder>() {
 
     inner class PremiViewHolder(val binding: ItemPremiBinding) :
@@ -22,14 +27,17 @@ class PremiAdapter(
 
     override fun onBindViewHolder(holder: PremiViewHolder, position: Int) {
         val item = premiList[position]
-        with(holder.binding) {
-            tvTanggalLahan.text = item.tanggalDanLahan
-            tvNominalPremi.text = item.nominalPremi
-            tvTotalPanen.text = item.totalPanen
+        val formatRupiah = NumberFormat.getNumberInstance(Locale("id", "ID")).format(item.nominal_premi)
 
-            root.setOnClickListener {
-                onItemClick(item)
-            }
+        with(holder.binding) {
+            tvTanggalLahan.text = "${item.tanggal.uppercase()} • ${item.jenis_lahan}"
+            tvNominalPremi.text = "Rp $formatRupiah"
+            tvTotalPanen.text = "Total Panen: ${item.berat_kg} Kg"
+            tvStatusPremi.text = item.status
+
+            root.setOnClickListener { onItemClick(item) }
+            tvEditPremi.setOnClickListener { onEditClick(item) }
+            tvHapusPremi.setOnClickListener { onDeleteClick(item) }
         }
     }
 

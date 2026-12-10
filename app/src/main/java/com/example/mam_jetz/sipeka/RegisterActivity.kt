@@ -3,8 +3,12 @@ package com.example.mam_jetz.sipeka
 import android.content.Context
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.example.mam_jetz.databinding.ActivityRegisterBinding
+import com.example.mam_jetz.sipeka.data.api.SupabaseClient
+import com.example.mam_jetz.sipeka.data.model.UserModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -15,7 +19,6 @@ class RegisterActivity : AppCompatActivity() {
         binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Menerima data email dari RegisterEmailActivity & menguncinya
         val emailFromIntent = intent.getStringExtra("EXTRA_EMAIL")
         binding.editTextEmail.setText(emailFromIntent)
         binding.editTextEmail.isEnabled = false
@@ -26,37 +29,60 @@ class RegisterActivity : AppCompatActivity() {
             val username = binding.editTextUsername.text.toString().trim()
             val password = binding.editTextPassword.text.toString().trim()
 
-            // 1. Validasi: Semua field wajib diisi
             if (nama.isEmpty() || email.isEmpty() || username.isEmpty() || password.isEmpty()) {
                 showDialog("Peringatan", "Semua field wajib diisi!")
-            }
-            // 2. Validasi: Password minimal 6 karakter
-            else if (password.length < 6) {
+            } else if (password.length < 6) {
                 showDialog("Peringatan", "Password minimal harus 6 karakter!")
-            }
-            // 3. Validasi: Username tidak boleh mengandung spasi
-            else if (username.contains(" ")) {
+            } else if (username.contains(" ")) {
                 showDialog("Peringatan", "Username tidak boleh mengandung spasi!")
+            } else {
+                // Kirim data user ke Supabase (POST mobile.users)
+                registerToSupabase(nama, email, username, password)
             }
-            // 4. Jika Valid: Simpan ke SharedPreferences
-            else {
-                val sharedPref = getSharedPreferences("user_pref", Context.MODE_PRIVATE)
-                val editor = sharedPref.edit()
-                editor.putString("registered_nama", nama)
-                editor.putString("registered_email", email)
-                editor.putString("registered_username", username)
-                editor.putString("registered_password", password)
-                editor.apply()
+        }
+    }
 
-                // Tampilkan pesan sukses & tutup halaman registrasi
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("Sukses")
-                    .setMessage("Registrasi Berhasil!")
-                    .setPositiveButton("OK") { dialog, _ ->
-                        dialog.dismiss()
-                        finish() // Kembali ke halaman Login
-                    }
-                    .show()
+    private fun registerToSupabase(nama: String, email: String, username: String, password: String) {
+        binding.btnRegister.isEnabled = false
+        binding.btnRegister.text = "Menyimpan..."
+
+        lifecycleScope.launch {
+            try {
+                val newUser = UserModel(
+                    nama = nama,
+                    email = email,
+                    password = password
+                )
+                val response = SupabaseClient.apiService.registerUser(newUser)
+
+                if (response.isSuccessful) {
+                    // Tetap simpan cadangan ke SharedPreferences
+                    val sharedPref = getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+                    sharedPref.edit()
+                        .putString("registered_nama", nama)
+                        .putString("registered_email", email)
+                        .putString("registered_username", username)
+                        .putString("registered_password", password)
+                        .apply()
+
+                    MaterialAlertDialogBuilder(this@RegisterActivity)
+                        .setTitle("Sukses")
+                        .setMessage("Registrasi Berhasil! Data akun telah tersimpan ke database Supabase.")
+                        .setCancelable(false)
+                        .setPositiveButton("OK") { dialog, _ ->
+                            dialog.dismiss()
+                            finish() // Kembali ke halaman Login
+                        }
+                        .show()
+                } else {
+                    val errMsg = response.errorBody()?.string() ?: "Email mungkin sudah terdaftar."
+                    showDialog("Gagal Registrasi (${response.code()})", errMsg)
+                }
+            } catch (e: Exception) {
+                showDialog("Koneksi Gagal", "Pastikan internet aktif: ${e.localizedMessage}")
+            } finally {
+                binding.btnRegister.isEnabled = true
+                binding.btnRegister.text = "Register"
             }
         }
     }

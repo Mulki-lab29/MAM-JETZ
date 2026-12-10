@@ -10,27 +10,31 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.mam_jetz.databinding.FragmentTabPremiBinding
+import com.example.mam_jetz.sipeka.data.api.SupabaseClient
+import com.example.mam_jetz.sipeka.data.model.PremiApiModel
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import androidx.recyclerview.widget.LinearLayoutManager
+import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class TabPremiFragment : Fragment() {
 
     private var _binding: FragmentTabPremiBinding? = null
     private val binding get() = _binding!!
-
-    private val premiList = listOf(
-        PremiModel("14 JULI 2026 • Lahan Sulit", "Rp 1.780.000", "Total Panen: 5.000,00 Kg"),
-        PremiModel("12 JULI 2026 • Lahan Flat", "Rp 1.190.000", "Total Panen: 3.500,00 Kg"),
-        PremiModel("10 JULI 2026 • Lahan Flat", "Rp 600.000", "Total Panen: 1.500,00 Kg"),
-        PremiModel("08 JULI 2026 • Lahan Sulit", "Rp 1.424.000", "Total Panen: 4.000,00 Kg"),
-        PremiModel("05 JULI 2026 • Lahan Flat", "Rp 850.000", "Total Panen: 2.500,00 Kg")
-    )
+    private var currentPremiList: List<PremiApiModel> = emptyList()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -42,25 +46,174 @@ class TabPremiFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.rvPremi.layoutManager = LinearLayoutManager(requireContext())
 
-        // Setup RecyclerView (Modul 11)
-        val adapter = PremiAdapter(premiList) { selectedItem ->
-            Toast.makeText(
-                requireContext(),
-                "Slip ${selectedItem.tanggalDanLahan}: ${selectedItem.nominalPremi}",
-                Toast.LENGTH_SHORT
-            ).show()
+        binding.btnTambahPremi.setOnClickListener {
+            showFormPremiDialog(null)
         }
 
-        binding.rvPremi.apply {
-            layoutManager = LinearLayoutManager(requireContext())
-            this.adapter = adapter
-        }
-
-        // Event Klik Tombol Cetak PDF & Share WA (Modul 9)
         binding.btnPrintPdf.setOnClickListener {
             generateAndSharePdf()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadDataPremi()
+    }
+
+    private fun loadDataPremi() {
+        binding.tvInfoPremi.text = "Memuat data premi..."
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val response = SupabaseClient.apiService.getAllPremi()
+                if (response.isSuccessful) {
+                    currentPremiList = response.body() ?: emptyList()
+                    binding.tvInfoPremi.text = "Total ${currentPremiList.size} slip premi"
+
+                    binding.rvPremi.adapter = PremiAdapter(
+                        premiList = currentPremiList,
+                        onItemClick = { selectedItem ->
+                            val rupiah = NumberFormat.getNumberInstance(Locale("id", "ID")).format(selectedItem.nominal_premi)
+                            Toast.makeText(
+                                requireContext(),
+                                "Slip ${selectedItem.tanggal} • ${selectedItem.jenis_lahan}: Rp $rupiah",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        },
+                        onEditClick = { showFormPremiDialog(it) },
+                        onDeleteClick = { confirmDeletePremi(it) }
+                    )
+                } else {
+                    binding.tvInfoPremi.text = "Gagal memuat premi (${response.code()})"
+                }
+            } catch (e: Exception) {
+                binding.tvInfoPremi.text = "Error koneksi: ${e.localizedMessage}"
+            }
+        }
+    }
+
+    // Satu dialog untuk Tambah Premi Baru (POST) & Edit Premi (PATCH)
+    private fun showFormPremiDialog(existing: PremiApiModel?) {
+        val layout = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(50, 30, 50, 10)
+        }
+
+        val etLahan = EditText(requireContext()).apply {
+            hint = "Jenis Lahan (Lahan Sulit / Lahan Flat)"
+            setText(existing?.jenis_lahan ?: "")
+        }
+        val etBerat = EditText(requireContext()).apply {
+            hint = "Berat Panen (Kg)"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText(existing?.berat_kg?.toString() ?: "")
+        }
+        val etNominal = EditText(requireContext()).apply {
+            hint = "Nominal Premi (Rp)"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(existing?.nominal_premi?.toString() ?: "")
+        }
+        val etStatus = EditText(requireContext()).apply {
+            hint = "Status (Terverifikasi / Lunas)"
+            setText(existing?.status ?: "Terverifikasi")
+        }
+
+        layout.addView(etLahan)
+        layout.addView(etBerat)
+        layout.addView(etNominal)
+        layout.addView(etStatus)
+
+        val isEdit = existing != null
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(if (isEdit) "Edit Data Premi" else "Tambah Data Premi")
+            .setView(layout)
+            .setPositiveButton("Simpan") { _, _ ->
+                val lahan = etLahan.text.toString().trim()
+                val berat = etBerat.text.toString().toDoubleOrNull() ?: 0.0
+                val nominal = etNominal.text.toString().toLongOrNull() ?: 0L
+                val status = etStatus.text.toString().trim().ifEmpty { "Terverifikasi" }
+
+                if (lahan.isEmpty() || berat <= 0 || nominal <= 0) {
+                    Toast.makeText(requireContext(), "Isi lahan, berat, dan nominal dengan benar!", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                val tanggal = existing?.tanggal
+                    ?: SimpleDateFormat("dd MMM yyyy", Locale("id", "ID")).format(Date())
+
+                val payload = PremiApiModel(
+                    tanggal = tanggal,
+                    jenis_lahan = lahan,
+                    berat_kg = berat,
+                    nominal_premi = nominal,
+                    status = status
+                )
+
+                if (isEdit) {
+                    updatePremiToSupabase(existing!!.id ?: return@setPositiveButton, payload)
+                } else {
+                    insertPremiToSupabase(payload)
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun insertPremiToSupabase(premi: PremiApiModel) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val res = SupabaseClient.apiService.insertPremi(premi)
+                if (res.isSuccessful) {
+                    Toast.makeText(requireContext(), "Data premi ditambahkan!", Toast.LENGTH_SHORT).show()
+                    loadDataPremi()
+                } else {
+                    Toast.makeText(requireContext(), "Gagal tambah (${res.code()})", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun updatePremiToSupabase(id: Long, premi: PremiApiModel) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val res = SupabaseClient.apiService.updatePremi("eq.$id", premi)
+                if (res.isSuccessful) {
+                    Toast.makeText(requireContext(), "Data premi diperbarui!", Toast.LENGTH_SHORT).show()
+                    loadDataPremi()
+                } else {
+                    Toast.makeText(requireContext(), "Gagal update (${res.code()})", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun confirmDeletePremi(premi: PremiApiModel) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Hapus Data Premi")
+            .setMessage("Yakin ingin menghapus slip premi tanggal ${premi.tanggal} (Rp ${premi.nominal_premi})?")
+            .setPositiveButton("Hapus") { _, _ ->
+                val id = premi.id ?: return@setPositiveButton
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        val res = SupabaseClient.apiService.deletePremi("eq.$id")
+                        if (res.isSuccessful) {
+                            Toast.makeText(requireContext(), "Data premi dihapus!", Toast.LENGTH_SHORT).show()
+                            loadDataPremi()
+                        } else {
+                            Toast.makeText(requireContext(), "Gagal hapus (${res.code()})", Toast.LENGTH_SHORT).show()
+                        }
+                    } catch (e: Exception) {
+                        Toast.makeText(requireContext(), "Error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     private fun generateAndSharePdf() {
@@ -90,27 +243,29 @@ class TabPremiFragment : Fragment() {
             strokeWidth = 2f
         }
 
+        val latestPremi = currentPremiList.firstOrNull()
+        val totalBerat = latestPremi?.berat_kg ?: 0.0
+        val totalNominal = latestPremi?.nominal_premi ?: 0L
+        val statusPremi = latestPremi?.status ?: "Terverifikasi"
+        val formatRupiah = NumberFormat.getNumberInstance(Locale("id", "ID")).format(totalNominal)
+
         canvas.drawText("SIPEKA - SLIP GAJI & PREMI PEMANEN", (pageWidth / 2).toFloat(), 80f, titlePaint)
         canvas.drawLine(50f, 100f, (pageWidth - 50).toFloat(), 100f, linePaint)
 
         canvas.drawText("Nama Pemanen : Mulki Ahmad", 50f, 150f, textPaint)
         canvas.drawText("Divisi       : Blok A / Kebun Sawit", 50f, 180f, textPaint)
-        canvas.drawText("Hasil Panen  : 120 TBS", 50f, 210f, textPaint)
-        canvas.drawText("Total Premi  : Rp 350.000", 50f, 240f, textPaint)
-        canvas.drawText("Status       : Lunas / Terverifikasi", 50f, 270f, textPaint)
+        canvas.drawText("Hasil Panen  : $totalBerat Kg", 50f, 210f, textPaint)
+        canvas.drawText("Total Premi  : Rp $formatRupiah", 50f, 240f, textPaint)
+        canvas.drawText("Status       : $statusPremi", 50f, 270f, textPaint)
 
         pdfDocument.finishPage(myPage)
 
-        // Gunakan requireContext().cacheDir di dalam Fragment
         val file = File(requireContext().cacheDir, "Slip_Gaji_SIPEKA.pdf")
-
         try {
             pdfDocument.writeTo(FileOutputStream(file))
             pdfDocument.close()
             Toast.makeText(requireContext(), "PDF Berhasil Dibuat", Toast.LENGTH_SHORT).show()
-
             shareToWhatsApp(file)
-
         } catch (e: IOException) {
             e.printStackTrace()
             Toast.makeText(requireContext(), "Gagal membuat PDF: ${e.message}", Toast.LENGTH_LONG).show()
