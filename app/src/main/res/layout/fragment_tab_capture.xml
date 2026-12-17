@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#031914"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Bukti Foto Hasil Panen"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Otomatis tersimpan di Galeri (Pictures/SIPEKA_Panen)"
+        android:textColor="#9CA3AF"
+        android:textSize="12sp" />
+
+    <ImageView
+        android:id="@+id/ivCapturedImage"
+        android:layout_width="240dp"
+        android:layout_height="240dp"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/bg_payrio_surface"
+        android:contentDescription="Preview foto panen"
+        android:scaleType="centerCrop" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCapture"
+        android:layout_width="wrap_content"
+        android:layout_height="50dp"
+        android:layout_marginTop="24dp"
+        android:backgroundTint="#10B981"
+        android:paddingHorizontal="28dp"
+        android:text="Ambil Foto Panen"
+        android:textColor="#031914"
+        android:textStyle="bold"
+        app:cornerRadius="14dp" />
+
+</LinearLayout>

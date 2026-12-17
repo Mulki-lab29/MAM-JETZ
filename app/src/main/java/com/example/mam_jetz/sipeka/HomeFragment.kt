@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.mam_jetz.databinding.FragmentHomeBinding
+import com.example.mam_jetz.sipeka.camera.KameraQrActivity
 import com.example.mam_jetz.sipeka.data.api.SupabaseClient
 import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.components.XAxis
@@ -57,6 +58,10 @@ class HomeFragment : Fragment() {
         binding.btnQuickSync.setOnClickListener {
             Toast.makeText(requireContext(), "Menyinkronkan data...", Toast.LENGTH_SHORT).show()
             loadSummaryFromSupabase()
+        }
+
+        binding.btnKameraQr.setOnClickListener {
+            startActivity(Intent(requireContext(), KameraQrActivity::class.java))
         }
 
         setupBarChart()
